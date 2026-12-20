@@ -1,0 +1,3 @@
+// Прозрачный OBS-экран. В v1 локальная сцена редактора и OBS-ссылка подготовлены отдельно.
+// Для удалённой live-синхронизации подключите Supabase: см. README.md.
+const root=document.querySelector('#overlay');const params=new URLSearchParams(location.search);if(params.has('demo')){const t=document.createElement('div');t.className='node text';t.textContent='SasaOverlay · OBS READY';t.style.cssText='left:5%;top:8%;';root.append(t);}
