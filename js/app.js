@@ -2,7 +2,38 @@ const $=s=>document.querySelector(s),stage=$('#stage');let sb,user,room,rows=new
 function msg(t){$('#status').textContent=t}
 async function connect(){const u=$('#url').value.trim(),k=$('#key').value.trim();if(!u||!k)throw Error('Введи Project URL и anon/publishable key');sb=supabase.createClient(u,k);localStorage.setItem('so_url',u);localStorage.setItem('so_key',k);const {data}=await sb.auth.getSession();user=data.session?.user||null;msg(user?'Вошёл: '+user.email:'Supabase подключён');}
 $('#connect').onclick=async()=>{try{await connect();alert('Supabase подключён. Теперь войди или зарегистрируйся.')}catch(e){alert(e.message)}};
-for(const id of ['signup','login'])$('#'+id).onclick=async()=>{try{if(!sb)await connect();const email=$('#email').value.trim(),password=$('#password').value;if(id==='signup'){const {data,error}=await sb.auth.signUp({email,password});if(error)throw error;if(!data.session){alert('Проверь почту, подтверди email и затем нажми Войти.');return}user=data.user}else{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;user=data.user}msg('Вошёл: '+user.email)}catch(e){alert(e.message)}};
+
+$('#login').onclick = async () => {
+  try {
+    if (!sb) {
+      await connect();
+    }
+
+    const email = $('#email').value.trim();
+    const password = $('#password').value;
+
+    if (!email || !password) {
+      alert('Введи email и пароль');
+      return;
+    }
+
+    const { data, error } = await sb.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    user = data.user;
+    msg('Успешный вход: ' + user.email);
+
+    alert('Ты успешно вошёл в SasaOverlay!');
+  } catch (error) {
+    console.error('SasaOverlay login:', error);
+    alert('Ошибка входа: ' + error.message);
+  }
+};
+
 $('#logout').onclick=async()=>{if(sb)await sb.auth.signOut();user=null;room=null;msg('Вы вышли');clearScene()};
 function requireReady(){if(!sb||!user)throw Error('Сначала подключи Supabase и войди.')}
 $('#create').onclick=async()=>{try{requireReady();const name=$('#roomName').value.trim()||'sasa',code='sasa-'+crypto.randomUUID().slice(0,8);const {data,error}=await sb.from('rooms').insert({name,code,owner_id:user.id}).select().single();if(error)throw error;room=data;$('#roomId').value=data.id;startRoom();}catch(e){alert(e.message)}};
